@@ -1,0 +1,507 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "MihomoWrt local demo",
+    "version": "0.1.0",
+    "description": "仅限同源回环开发。PUT 只可提交可写字段。省略 nodeId 保留原选择，显式提交代表手动重选。"
+  },
+  "paths": {
+    "/api/v1/state": {
+      "get": {
+        "operationId": "getState",
+        "summary": "读取只读快照",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "完整模拟状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/State"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "请求失败。重新读取状态确认当前版本与限制。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "code": "STALE",
+                  "message": "配置已更新，请刷新后重试"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/samples/{source}": {
+      "post": {
+        "operationId": "replaceSample",
+        "summary": "替换合成样本并自动同步。B 仅支持 base。",
+        "parameters": [
+          {
+            "name": "source",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "A",
+                "B"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Sample"
+              },
+              "example": {
+                "variant": "removed"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "完整模拟状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/State"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "请求失败。重新读取状态确认当前版本与限制。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "code": "STALE",
+                  "message": "配置已更新，请刷新后重试"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/instances/{instance}/tunnels/{tunnel}": {
+      "put": {
+        "operationId": "editTunnel",
+        "summary": "按版本保存并模拟应用。重选仅适用于固定接口。",
+        "parameters": [
+          {
+            "name": "instance",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tunnel",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Edit"
+              },
+              "example": {
+                "revision": 1,
+                "addresses": [
+                  "172.19.1.1/30"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "完整模拟状态",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/State"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "请求失败。重新读取状态确认当前版本与限制。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                },
+                "example": {
+                  "code": "STALE",
+                  "message": "配置已更新，请刷新后重试"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Sample": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "variant"
+        ],
+        "properties": {
+          "variant": {
+            "type": "string",
+            "enum": [
+              "base",
+              "removed",
+              "added",
+              "broken"
+            ]
+          }
+        }
+      },
+      "Edit": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "revision",
+          "addresses"
+        ],
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "addresses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 8
+          },
+          "nodeId": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "Problem": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "INVALID",
+              "STALE",
+              "UNKNOWN",
+              "NODE",
+              "CONFLICT",
+              "SOURCE",
+              "APPLY",
+              "STORAGE",
+              "DENIED"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "Node": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "source"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          }
+        }
+      },
+      "Source": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "version",
+          "nodes",
+          "failed",
+          "lastSuccess"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Node"
+            }
+          },
+          "failed": {
+            "type": "boolean"
+          },
+          "lastSuccess": {
+            "type": "string"
+          }
+        }
+      },
+      "Tunnel": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "logical",
+          "device",
+          "addresses",
+          "sources",
+          "mode",
+          "nodeId",
+          "nodeLabel",
+          "nodeSource",
+          "filter",
+          "candidates",
+          "locked",
+          "plannedReject",
+          "simulatedReject",
+          "guarded"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "logical": {
+            "type": "string"
+          },
+          "device": {
+            "type": "string"
+          },
+          "addresses": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "fixed",
+              "dynamic"
+            ]
+          },
+          "nodeId": {
+            "type": "string"
+          },
+          "nodeLabel": {
+            "type": "string"
+          },
+          "nodeSource": {
+            "type": "string"
+          },
+          "filter": {
+            "type": "string"
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "locked": {
+            "type": "boolean"
+          },
+          "plannedReject": {
+            "type": "boolean"
+          },
+          "simulatedReject": {
+            "type": "boolean"
+          },
+          "guarded": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Instance": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "desired",
+          "applied",
+          "reloads",
+          "tunnels"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "desired": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "applied": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reloads": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "tunnels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Tunnel"
+            }
+          }
+        }
+      },
+      "Change": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "instance",
+          "tunnel",
+          "action",
+          "reason"
+        ],
+        "properties": {
+          "instance": {
+            "type": "string"
+          },
+          "tunnel": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "reload",
+              "reject",
+              "restore",
+              "failed"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "snapshot",
+              "missing",
+              "empty",
+              "manual"
+            ]
+          }
+        }
+      },
+      "State": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "revision",
+          "demo",
+          "forwarding",
+          "fallback",
+          "unsaved",
+          "sources",
+          "instances",
+          "changes"
+        ],
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "demo": {
+            "type": "boolean",
+            "const": true
+          },
+          "forwarding": {
+            "type": "string",
+            "enum": [
+              "unverified"
+            ]
+          },
+          "fallback": {
+            "type": "string",
+            "enum": [
+              "unverified"
+            ]
+          },
+          "unsaved": {
+            "type": "boolean"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            }
+          },
+          "instances": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Instance"
+            }
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Change"
+            }
+          }
+        }
+      }
+    }
+  }
+}

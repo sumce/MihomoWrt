@@ -1,0 +1,4 @@
+proxies:
+  - { name: 香港 01, type: socks5, server: hk-b.example.invalid, port: 1080 }
+  - { name: 东京 02, type: socks5, server: ty-b.example.invalid, port: 1080 }
+  - { name: 首尔 01, type: socks5, server: kr-b.example.invalid, port: 1080 }

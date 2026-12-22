@@ -1,0 +1,31 @@
+{
+  "name": "web",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "generate": "node scripts/contracts.mjs",
+    "check": "node scripts/contracts.mjs --check && vue-tsc --noEmit && prettier --check src scripts vite.config.ts tsconfig.json package.json ../tests/integration/*.mjs",
+    "format": "prettier --write src scripts vite.config.ts tsconfig.json package.json ../tests/integration/*.mjs",
+    "test": "node --test src/schema/*.test.mjs"
+  },
+  "dependencies": {
+    "@lucide/vue": "1.95.0",
+    "vue": "3.5.48"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@vitejs/plugin-vue": "6.1.2",
+    "ajv": "8.20.0",
+    "openapi-typescript": "7.13.0",
+    "playwright-core": "1.57.0",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3",
+    "vite": "7.3.8",
+    "vue-tsc": "3.4.4"
+  }
+}

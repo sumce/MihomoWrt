@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "target": "af0c8cd6fe314e01cad8bb6bfbe3df717262a1a0",
+  "platform": "OpenWrt",
+  "profile": "demo",
+  "fields": [
+    {
+      "path": "listeners[].inet4-address",
+      "when": {
+        "type": "tun",
+        "mode": "any"
+      },
+      "scope": "listener",
+      "label": "IPv4 地址",
+      "key": "addresses",
+      "widget": "cidr-list",
+      "minItems": 1,
+      "maxItems": 8,
+      "default": null,
+      "help": "使用 CIDR 格式，网段不可与其他接口重叠。",
+      "page": "TUN 接口",
+      "apply": "reload",
+      "verification": "demo",
+      "validation": "ipv4-prefix-no-overlap"
+    },
+    {
+      "path": "listeners[].proxy",
+      "when": {
+        "type": "tun",
+        "mode": "fixed"
+      },
+      "scope": "listener",
+      "label": "固定节点",
+      "key": "nodeId",
+      "widget": "node-reference",
+      "default": null,
+      "help": "仅列出已绑定来源中的节点，按来源和稳定 ID 区分。",
+      "page": "TUN 接口",
+      "apply": "reload",
+      "verification": "demo",
+      "validation": "bound-node-in-snapshot"
+    }
+  ],
+  "pending": [
+    {
+      "path": "listeners[].rule",
+      "kind": "reference",
+      "when": "独立分流",
+      "gap": "子规则引用图和模式校验"
+    },
+    {
+      "path": "listeners[].mtu",
+      "kind": "integer",
+      "when": "type=tun",
+      "gap": "未设置与显式零值"
+    },
+    {
+      "path": "listeners[].auto-route",
+      "kind": "boolean",
+      "when": "type=tun",
+      "gap": "显式关闭、路由影响确认"
+    },
+    {
+      "path": "dns.nameserver-policy",
+      "kind": "ordered-map",
+      "when": "实例 DNS",
+      "gap": "有序域名与解析器表"
+    },
+    {
+      "path": "proxies[].xhttp-opts.headers",
+      "kind": "nested-map",
+      "when": "VLESS XHTTP",
+      "gap": "协议条件与键值表"
+    },
+    {
+      "path": "tun.inet4-address",
+      "kind": "list",
+      "when": "根配置",
+      "gap": "不可从 Listener 推断支持，单独核对 RawTun"
+    }
+  ]
+}
