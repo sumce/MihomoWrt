@@ -1,0 +1,15 @@
+/build/
+/.run/
+/web/node_modules/
+/web/dist/
+*.local
+.env*
+!.env.example
+*.pem
+*.key
+*.log
+*.test
+*.out
+.DS_Store
+/coverage/
+*.tsbuildinfo
